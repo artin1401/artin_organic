@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARTIN ORGANIC | فروشگاه خشکبار</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ef;color:#25382b;font-family:Vazirmatn,sans-serif}
+header{background:#173729;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{color:#d8b66a;font-size:23px;font-weight:800}
+nav a{color:white;text-decoration:none;margin:8px;font-size:14px}
+.hero{text-align:center;background:linear-gradient(#173729d9,#173729e8),url('https://images.unsplash.com/photo-1608797178974-15b35a64ede9?w=1400') center/cover;padding:90px 15px;color:white}
+.hero h1{color:#e2c47d;font-size:35px}
+.btn{background:#c9a65d;color:#173729;border:0;border-radius:9px;padding:12px 22px;font-family:inherit;font-weight:bold;cursor:pointer}
+section{padding:40px 6%}
+h2{text-align:center;color:#173729}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 4px 18px #0001}
+.card img{width:100%;height:170px;object-fit:cover}
+.content{padding:15px}
+.price{color:#98752f;font-weight:bold}
+.add{background:#173729;color:white;border:0;border-radius:8px;padding:11px;width:100%;cursor:pointer;font-family:inherit}
+.cart{max-width:750px;margin:auto;background:white;border-radius:14px;padding:20px}
+.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:12px 0;gap:8px}
+input,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ddd;border-radius:8px;font-family:inherit}
+footer{background:#173729;color:white;text-align:center;padding:30px 30px 90px}
+.whatsapp{position:fixed;bottom:20px;left:20px;background:#159b55;color:white;padding:14px 20px;border-radius:30px;text-decoration:none;box-shadow:0 4px 15px #0003}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ARTIN ORGANIC 🌿</div>
+<nav>
+<a href="#home">خانه</a>
+<a href="#products">محصولات</a>
+<a href="#cart">سبد خرید 🛒</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>ARTIN ORGANIC</h1>
+<h3>طعم طبیعت، کیفیت ماندگار</h3>
+<p>انتخابی ممتاز از بهترین خشکبار</p>
+<a class="btn" href="#products" style="display:inline-block;text-decoration:none">مشاهده محصولات</a>
+</div>
+
+<section id="products">
+<h2>محصولات فروشگاه</h2>
+<div class="products" id="productsList"></div>
+</section>
+
+<section id="cart">
+<h2>سبد خرید من 🛒</h2>
+<div class="cart">
+<div id="items">سبد خرید خالی است.</div>
+<h3>مبلغ کل: <span id="total">۰</span> تومان</h3>
+<h3>مشخصات سفارش</h3>
+<form id="order">
+<input id="name" placeholder="نام و نام خانوادگی" required>
+<input id="phone" type="tel" inputmode="tel" minlength="11" maxlength="13" placeholder="شماره موبایل (۰۹...)" required>
+<textarea id="address" placeholder="آدرس کامل" required></textarea>
+<button class="btn" type="submit">ثبت سفارش در واتساپ</button>
+</form>
+</div>
+</section>
+
+<footer>
+<h3 style="color:#d8b66a">ARTIN ORGANIC</h3>
+<p>طبیعت در هر دانه 🌿</p>
+<p>ارتباط با ما: 09357760955</p>
+</footer>
+
+<a class="whatsapp" href="https://wa.me/989357760955" target="_blank">واتساپ ما</a>
+
+<script>
+const products=[
+{name:"بادام زمینی آستانه اشرفیه",price:1100000,img:"https://images.unsplash.com/photo-1608797178974-15b35a64ede9?w=500"},
+{name:"کشمش آفتاب‌خشک",price:750000,img:"https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"},
+];
+let cart={};
+try{
+const saved=JSON.parse(localStorage.getItem("artinCart")||"{}");
+for(const i in saved){if(products[i]&&saved[i]>0)cart[i]=saved[i];}
+}catch(e){}
+const money=n=>new Intl.NumberFormat("fa-IR").format(n);
+
+function showProducts(){
+document.getElementById("productsList").innerHTML=products.map((p,i)=>`
+<div class="card">
+<img src="${p.img}" alt="${p.name}">
+<div class="content">
+<h3>${p.name}</h3>
+<p class="price">${money(p.price)} تومان / کیلو</p>
+<button class="add" onclick="add(${i})">افزودن به سبد خرید</button>
+</div></div>`).join("");
+}
+function add(i){cart[i]=(cart[i]||0)+1;render()}
+function change(i,n){cart[i]+=n;if(cart[i]<=0)delete cart[i];render()}
+function render(){
+try{localStorage.setItem("artinCart",JSON.stringify(cart))}catch(e){}
+let ids=Object.keys(cart);
+let total=ids.reduce((s,i)=>s+products[i].price*cart[i],0);
+document.getElementById("total").textContent=money(total);
+document.getElementById("items").innerHTML=ids.length?ids.map(i=>`
+<div class="item">
+<span>${products[i].name}</span>
+<span>${money(products[i].price*cart[i])} تومان</span>
+<button onclick="change(${i},-1)">−</button>
+${money(cart[i])} کیلو
+<button onclick="change(${i},1)">+</button>
+</div>`).join(""):"سبد خرید خالی است.";
+}
+document.getElementById("order").addEventListener("submit",e=>{
+e.preventDefault();
+if(!Object.keys(cart).length){alert("سبد خرید خالی است");return}
+const value=id=>document.getElementById(id).value.trim();
+const ids=Object.keys(cart);
+const total=ids.reduce((sum,i)=>sum+products[i].price*cart[i],0);
+const msg=[
+"سلام، سفارش جدید از ARTIN ORGANIC:",
+...ids.map(i=>`${products[i].name}: ${money(cart[i])} کیلو`),
+"",
+`مبلغ کل: ${money(total)} تومان`,
+`نام: ${value("name")}`,
+`تلفن: ${value("phone")}`,
+`آدرس: ${value("address")}`
+].join("\n");
+location.href="https://wa.me/989357760955?text="+encodeURIComponent(msg);
+});
+showProducts();render();
+</script>
+</body>
+</html>
