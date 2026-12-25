@@ -26,7 +26,7 @@ h2{text-align:center;color:#173729}
 .cart{max-width:750px;margin:auto;background:white;border-radius:14px;padding:20px}
 .item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding:12px 0;gap:8px}
 input,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #ddd;border-radius:8px;font-family:inherit}
-footer{background:#173729;color:white;text-align:center;padding:30px 30px 90px}
+footer{background:#173729;color:white;text-align:center;padding:30px}
 .whatsapp{position:fixed;bottom:20px;left:20px;background:#159b55;color:white;padding:14px 20px;border-radius:30px;text-decoration:none;box-shadow:0 4px 15px #0003}
 </style>
 </head>
@@ -44,7 +44,7 @@ footer{background:#173729;color:white;text-align:center;padding:30px 30px 90px}
 <h1>ARTIN ORGANIC</h1>
 <h3>طعم طبیعت، کیفیت ماندگار</h3>
 <p>انتخابی ممتاز از بهترین خشکبار</p>
-<a class="btn" href="#products" style="display:inline-block;text-decoration:none">مشاهده محصولات</a>
+<a href="#products"><button class="btn">مشاهده محصولات</button></a>
 </div>
 
 <section id="products">
@@ -60,9 +60,14 @@ footer{background:#173729;color:white;text-align:center;padding:30px 30px 90px}
 <h3>مشخصات سفارش</h3>
 <form id="order">
 <input id="name" placeholder="نام و نام خانوادگی" required>
-<input id="phone" type="tel" inputmode="tel" minlength="11" maxlength="13" placeholder="شماره موبایل (۰۹...)" required>
+<input id="phone" placeholder="شماره موبایل" required>
 <textarea id="address" placeholder="آدرس کامل" required></textarea>
 <button class="btn" type="submit">ثبت سفارش در واتساپ</button>
+<button <a href="https://zarinp.al/کد خئذط" target="_blank" rel="noopener"
+   style="display:inline-block; background:#6d8c18; color:#000; padding:10px 18px;
+          border-radius:8px; text-decoration:none; font-weight:bold; margin:0 8px;">
+  💳 پرداخت آنلاین
+</a></button>
 </form>
 </div>
 </section>
@@ -77,14 +82,11 @@ footer{background:#173729;color:white;text-align:center;padding:30px 30px 90px}
 
 <script>
 const products=[
-{name:"بادام زمینی آستانه اشرفیه",price:1100000,img:"https://images.unsplash.com/photo-1608797178974-15b35a64ede9?w=500"},
-{name:"کشمش آفتاب‌خشک",price:750000,img:"https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"},
+{name:"بادام زمینی استانه اشرفیه",price:1100000,unit:"کیلو",img:"https://images.unsplash.com/photo-1608797178974-15b35a64ede9?w=500"},
+{name:"کشمش افتاب خشک",price:750000,unit:"کیلو",img:"https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=500"},
+{name:"روغن زیتون (نیم لیتری)",price:750000,unit:"لیتر",img:""},
 ];
-let cart={};
-try{
-const saved=JSON.parse(localStorage.getItem("artinCart")||"{}");
-for(const i in saved){if(products[i]&&saved[i]>0)cart[i]=saved[i];}
-}catch(e){}
+let cart=JSON.parse(localStorage.getItem("artinCart")||"{}");
 const money=n=>new Intl.NumberFormat("fa-IR").format(n);
 
 function showProducts(){
@@ -93,14 +95,14 @@ document.getElementById("productsList").innerHTML=products.map((p,i)=>`
 <img src="${p.img}" alt="${p.name}">
 <div class="content">
 <h3>${p.name}</h3>
-<p class="price">${money(p.price)} تومان / کیلو</p>
+<p class="price">${money(p.price)} تومان / ${p.unit}</p>
 <button class="add" onclick="add(${i})">افزودن به سبد خرید</button>
 </div></div>`).join("");
 }
 function add(i){cart[i]=(cart[i]||0)+1;render()}
 function change(i,n){cart[i]+=n;if(cart[i]<=0)delete cart[i];render()}
 function render(){
-try{localStorage.setItem("artinCart",JSON.stringify(cart))}catch(e){}
+localStorage.setItem("artinCart",JSON.stringify(cart));
 let ids=Object.keys(cart);
 let total=ids.reduce((s,i)=>s+products[i].price*cart[i],0);
 document.getElementById("total").textContent=money(total);
@@ -109,26 +111,22 @@ document.getElementById("items").innerHTML=ids.length?ids.map(i=>`
 <span>${products[i].name}</span>
 <span>${money(products[i].price*cart[i])} تومان</span>
 <button onclick="change(${i},-1)">−</button>
-${money(cart[i])} کیلو
+${money(cart[i])}
 <button onclick="change(${i},1)">+</button>
 </div>`).join(""):"سبد خرید خالی است.";
 }
 document.getElementById("order").addEventListener("submit",e=>{
 e.preventDefault();
 if(!Object.keys(cart).length){alert("سبد خرید خالی است");return}
-const value=id=>document.getElementById(id).value.trim();
-const ids=Object.keys(cart);
-const total=ids.reduce((sum,i)=>sum+products[i].price*cart[i],0);
-const msg=[
-"سلام، سفارش جدید از ARTIN ORGANIC:",
-...ids.map(i=>`${products[i].name}: ${money(cart[i])} کیلو`),
-"",
-`مبلغ کل: ${money(total)} تومان`,
-`نام: ${value("name")}`,
-`تلفن: ${value("phone")}`,
-`آدرس: ${value("address")}`
-].join("\n");
-location.href="https://wa.me/989357760955?text="+encodeURIComponent(msg);
+let msg="سلام، سفارش جدید از ARTIN ORGANIC:%0A";
+Object.keys(cart).forEach(i=>{
+msg+=encodeURIComponent(products[i].name+" × "+cart[i])+"%0A";
+});
+msg+="%0Aمبلغ کل: "+money(Object.keys(cart).reduce((s,i)=>s+products[i].price*cart[i],0))+" تومان";
+msg+="%0Aنام: "+encodeURIComponent(document.getElementById("name").value);
+msg+="%0Aتلفن: "+encodeURIComponent(document.getElementById("phone").value);
+msg+="%0Aآدرس: "+encodeURIComponent(document.getElementById("address").value);
+window.open("https://wa.me/989357760955?text="+msg,"_blank");
 });
 showProducts();render();
 </script>
